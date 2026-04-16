@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User vs AI — Comparison</title>
+<style>
+  :root {
+    --samsung: #1428A0;
+    --pixel8:  #4285F4;
+    --pixel8a: #34A853;
+    --neg:     #e74c3c;
+    --neu:     #f39c12;
+    --pos:     #27ae60;
+    --bg:      #0f1117;
+    --card:    #1a1d27;
+    --border:  #2a2d3a;
+    --text:    #e8eaf0;
+    --muted:   #8b8fa8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px; border-bottom: 1px solid var(--border); background: var(--card);
+  }
+  header h1 { font-size: 1.1rem; font-weight: 600; }
+  header .nav-links a { color: var(--muted); text-decoration: none; margin-left: 20px; font-size: .9rem; }
+  header .nav-links a:hover { color: var(--text); }
+
+  .page { max-width: 1100px; margin: 0 auto; padding: 36px 24px; }
+
+  h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 20px; }
+  h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 12px; color: var(--muted); }
+
+  /* ── KPI row ── */
+  .kpi-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 36px; }
+  .kpi {
+    flex: 1; min-width: 160px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px;
+  }
+  .kpi-value { font-size: 2rem; font-weight: 800; }
+  .kpi-label { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+
+  /* ── Section grid ── */
+  .phone-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 36px; }
+  .phone-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; }
+  .phone-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 1rem; font-weight: 700; margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── Agreement bar ── */
+  .agree-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .agree-bar-wrap { flex: 1; height: 8px; background: var(--border); border-radius: 6px; overflow: hidden; }
+  .agree-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, #4285F4, #34A853); transition: width .6s; }
+  .agree-pct { font-size: .9rem; font-weight: 700; min-width: 48px; text-align: right; }
+
+  /* ── Score comparison bars ── */
+  .score-section { margin-bottom: 18px; }
+  .score-label { font-size: .78rem; color: var(--muted); margin-bottom: 6px; }
+  .score-bar-group { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .who-label { font-size: .75rem; width: 28px; color: var(--muted); }
+  .score-bar-wrap { flex: 1; height: 18px; background: var(--border); border-radius: 4px; display: flex; overflow: hidden; position: relative; }
+  .score-seg { height: 100%; transition: width .5s; }
+  .seg-neg { background: var(--neg); }
+  .seg-neu { background: var(--neu); }
+  .seg-pos { background: var(--pos); }
+  .seg-label { position: absolute; right: 6px; top: 0; line-height: 18px; font-size: .7rem; color: rgba(255,255,255,.7); }
+
+  /* ── Confusion matrix ── */
+  .matrix-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  th, td { padding: 8px 12px; text-align: center; border: 1px solid var(--border); }
+  thead th { background: rgba(255,255,255,.05); font-weight: 600; }
+  td.match { background: rgba(39,174,96,.18); }
+  td.mismatch { background: rgba(231,76,60,.10); }
+
+  /* ── Score diff chart ── */
+  .diff-chart { display: flex; align-items: flex-end; gap: 3px; height: 60px; margin-top: 8px; }
+  .diff-bar { flex: 1; border-radius: 3px 3px 0 0; min-height: 2px; }
+  .diff-neg { background: var(--neg); }
+  .diff-zer { background: var(--muted); }
+  .diff-pos { background: var(--pos); }
+
+  /* ── Empty state ── */
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty h2 { color: var(--text); margin-bottom: 10px; }
+  .link-btn {
+    display: inline-block; margin-top: 16px; padding: 10px 28px;
+    border-radius: 10px; background: #4285F4; color: #fff;
+    text-decoration: none; font-weight: 600;
+  }
+
+  .refresh-btn {
+    background: var(--border); border: none; color: var(--text);
+    padding: 7px 18px; border-radius: 8px; cursor: pointer;
+    font-size: .85rem; margin-bottom: 28px;
+  }
+  .refresh-btn:hover { background: #3a3d52; }
+
+  /* ── Score legend ── */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; font-size: .78rem; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📊 Comparison — User vs AI</h1>
+  <nav class="nav-links">
+    <a href="/">← Annotate</a>
+    <a href="/api/download">Download CSV</a>
+  </nav>
+</header>
+
+<div class="page">
+  <div id="content">
+    <p style="color:var(--muted)">Loading…</p>
+  </div>
+</div>
+
+<script>
+const PHONE_COLORS = {
+  "Samsung A55": "#1428A0",
+  "Pixel 8":     "#4285F4",
+  "Pixel 8a":    "#34A853",
+};
+const PHONES = ["Samsung A55", "Pixel 8", "Pixel 8a"];
+
+async function load() {
+  const res  = await fetch("/api/stats");
+  const data = await res.json();
+  render(data);
+}
+
+function render(data) {
+  const el = document.getElementById("content");
+
+  if (!data.rows || data.rows === 0) {
+    el.innerHTML = `
+      <div class="empty">
+        <h2>No annotations yet</h2>
+        <p>Go annotate some comments first, then come back here.</p>
+        <a href="/" class="link-btn">Start Annotating</a>
+      </div>`;
+    return;
+  }
+
+  const bp = data.by_phone || {};
+
+  // ── KPI row ──────────────────────────────────────────────────────────────────
+  let kpiHtml = `
+    <button class="refresh-btn" onclick="load()">↻ Refresh</button>
+    <h2>Overall Results</h2>
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-value">${data.rows.toLocaleString()}</div>
+        <div class="kpi-label">Total annotations</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-value">${data.overall_agree}%</div>
+        <div class="kpi-label">Overall agreement with AI</div>
+      </div>`;
+
+  for (const phone of PHONES) {
+    const p = bp[phone];
+    if (!p) continue;
+    kpiHtml += `
+      <div class="kpi" style="border-top:3px solid ${PHONE_COLORS[phone]}">
+        <div class="kpi-value">${p.agree_pct}%</div>
+        <div class="kpi-label">${phone} agreement</div>
+      </div>`;
+  }
+  kpiHtml += `</div>`;
+
+  // ── Legend ──────────────────────────────────────────────────────────────────
+  let legendHtml = `
+    <div class="legend">
+      <span class="legend-item"><span class="leg-dot" style="background:#e74c3c"></span> Negative (−1)</span>
+      <span class="legend-item"><span class="leg-dot" style="background:#f39c12"></span> Neutral (0)</span>
+      <span class="legend-item"><span class="leg-dot" style="background:#27ae60"></span> Positive (+1)</span>
+    </div>`;
+
+  // ── Per-phone cards ──────────────────────────────────────────────────────────
+  let cardsHtml = `<h2>Per-Phone Breakdown</h2><div class="phone-grid">`;
+
+  for (const phone of PHONES) {
+    const p = bp[phone];
+    if (!p) continue;
+    const color = PHONE_COLORS[phone];
+
+    // Score distribution bars (User vs AI)
+    const confusion = p.confusion || {};
+    const allLabels = ["negative", "neutral", "positive"];
+    const scoreMap  = { negative: -1, neutral: 0, positive: 1 };
+
+    // Compute per-label counts for user and AI from confusion
+    const userCounts = { negative: 0, neutral: 0, positive: 0 };
+    const aiCounts   = { negative: 0, neutral: 0, positive: 0 };
+    for (const [aiLbl, userObj] of Object.entries(confusion)) {
+      for (const [uLbl, cnt] of Object.entries(userObj)) {
+        userCounts[uLbl] = (userCounts[uLbl] || 0) + cnt;
+        aiCounts[aiLbl]  = (aiCounts[aiLbl]  || 0) + cnt;
+      }
+    }
+    const total = p.count || 1;
+
+    function barSegs(counts) {
+      const t = Object.values(counts).reduce((a,b)=>a+b, 0) || 1;
+      return [
+        `<div class="score-seg seg-neg" style="width:${counts.negative/t*100}%" title="Negative: ${counts.negative}"></div>`,
+        `<div class="score-seg seg-neu" style="width:${counts.neutral/t*100}%"  title="Neutral: ${counts.neutral}"></div>`,
+        `<div class="score-seg seg-pos" style="width:${counts.positive/t*100}%" title="Positive: ${counts.positive}"></div>`,
+      ].join("");
+    }
+
+    // Confusion matrix HTML
+    const aiRows = allLabels.filter(l => aiCounts[l] > 0);
+    let matHtml = `
+      <div class="matrix-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>AI↓ / User→</th>
+              ${allLabels.map(l=>`<th>${l} (${scoreMap[l]})</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>`;
+    for (const ai of aiRows) {
+      matHtml += `<tr><td><strong>${ai} (${scoreMap[ai]})</strong></td>`;
+      for (const usr of allLabels) {
+        const cnt = (confusion[ai] || {})[usr] || 0;
+        const cls = ai === usr ? "match" : (cnt > 0 ? "mismatch" : "");
+        matHtml += `<td class="${cls}">${cnt || "—"}</td>`;
+      }
+      matHtml += `</tr>`;
+    }
+    matHtml += `</tbody></table></div>`;
+
+    // Score diff sparkline
+    const diffs = p.score_diffs || [];
+    const diffCounts = { "-2": 0, "-1": 0, "0": 0, "1": 0, "2": 0 };
+    diffs.forEach(d => { if (diffCounts[String(d)] !== undefined) diffCounts[String(d)]++; });
+    const maxD = Math.max(...Object.values(diffCounts), 1);
+    const diffBars = Object.entries(diffCounts).map(([d, c]) => {
+      const h = Math.max(2, Math.round(c / maxD * 58));
+      const cls = +d < 0 ? "diff-neg" : (+d > 0 ? "diff-pos" : "diff-zer");
+      return `<div class="diff-bar ${cls}" style="height:${h}px" title="diff ${d}: ${c}x"></div>`;
+    }).join("");
+
+    cardsHtml += `
+      <div class="phone-card">
+        <div class="phone-title">
+          <span class="dot" style="background:${color}"></span>
+          ${phone}
+          <span style="margin-left:auto;font-size:.8rem;color:var(--muted)">${p.count} annotated</span>
+        </div>
+
+        <div class="agree-row">
+          <span style="font-size:.8rem;color:var(--muted)">Agreement</span>
+          <div class="agree-bar-wrap">
+            <div class="agree-fill" style="width:${p.agree_pct}%;background:${color}"></div>
+          </div>
+          <span class="agree-pct">${p.agree_pct}%</span>
+        </div>
+
+        <div class="score-section">
+          <div class="score-label">Sentiment Distribution</div>
+          <div class="score-bar-group">
+            <span class="who-label">You</span>
+            <div class="score-bar-wrap">${barSegs(userCounts)}</div>
+          </div>
+          <div class="score-bar-group">
+            <span class="who-label">AI</span>
+            <div class="score-bar-wrap">${barSegs(aiCounts)}</div>
+          </div>
+          <div style="display:flex;gap:20px;font-size:.72rem;color:var(--muted);margin-top:4px">
+            <span>You: neg=${userCounts.negative} / neu=${userCounts.neutral} / pos=${userCounts.positive}</span>
+            <span>AI: neg=${aiCounts.negative} / neu=${aiCounts.neutral} / pos=${aiCounts.positive}</span>
+          </div>
+        </div>
+
+        <h3 style="margin-top:12px">Confusion Matrix (AI rows vs User columns)</h3>
+        ${matHtml}
+
+        <h3 style="margin-top:16px">Score Difference (User − AI)</h3>
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">
+          −2 &nbsp;&nbsp; −1 &nbsp;&nbsp;&nbsp; 0 &nbsp;&nbsp;&nbsp; +1 &nbsp;&nbsp; +2
+        </div>
+        <div class="diff-chart">${diffBars}</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:4px">
+          0 = perfect agreement &nbsp;|&nbsp; ±1 = one step off &nbsp;|&nbsp; ±2 = full flip
+        </div>
+      </div>`;
+  }
+  cardsHtml += `</div>`;
+
+  // ── Score table ──────────────────────────────────────────────────────────────
+  let tableHtml = `
+    <h2 style="margin-top:8px">Score Scale Reference</h2>
+    <div class="matrix-wrap" style="max-width:400px">
+      <table>
+        <thead><tr><th>Label</th><th>User Score</th><th>AI Score</th></tr></thead>
+        <tbody>
+          <tr><td>Negative</td><td>−1</td><td>−1</td></tr>
+          <tr><td>Neutral</td> <td>0</td> <td>0</td> </tr>
+          <tr><td>Positive</td><td>+1</td><td>+1</td></tr>
+        </tbody>
+      </table>
+    </div>`;
+
+  el.innerHTML = kpiHtml + legendHtml + cardsHtml + tableHtml;
+}
+
+load();
+</script>
+</body>
+</html>

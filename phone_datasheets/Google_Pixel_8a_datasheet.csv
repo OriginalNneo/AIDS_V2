@@ -1,0 +1,51 @@
+Category,Specification,Value
+General,name,Google Pixel 8a
+General,brand,Google
+General,model,Pixel 8a
+General,release_date,May 2024
+Network,Technology,GSM / HSPA / LTE / 5G
+Network,2G Bands,GSM 850 / 900 / 1800 / 1900 - SIM 1 & SIM 2
+Network,3G Bands,HSDPA 850 / 900 / 1700(AWS) / 1900 / 2100
+Network,4G Bands,LTE
+Network,5G Bands,SA/NSA/Sub6/mmWave
+Launch,Announced,"2024, May 07"
+Launch,Status,"Available. Released 2024, May 14"
+Body,Dimensions,152.1 x 72.7 x 8.9 mm (5.99 x 2.86 x 0.35 in)
+Body,Weight,188 g (6.63 oz)
+Body,Build,"Glass front (Gorilla Glass 3), plastic back, aluminum frame"
+Body,SIM,Nano-SIM and eSIM
+Body,IP Rating,IP67 dust/water resistant (1.5m for 30 min)
+Display,Type,"OLED, 120Hz, HDR10+, 2000 nits (HBM)"
+Display,Size,"6.1 inches, 90.3 cm2 (~85.6% screen-to-body ratio)"
+Display,Resolution,"1080 x 2400 pixels, 20:9 ratio (~430 ppi density)"
+Display,Protection,Corning Gorilla Glass 3
+Display,Always-on display,Yes
+Platform,OS,"Android 14, up to Android 16"
+Platform,Chipset,Google Tensor G3 (4 nm)
+Platform,CPU,Nona-core (1x3.0 GHz Cortex-X3 & 4x2.45 GHz Cortex-A715 & 4x2.15 GHz Cortex-A510)
+Platform,GPU,Immortalis-G715s MC10
+Memory,Card slot,No
+Memory,Internal,"128GB 8GB RAM, 256GB 8GB RAM (UFS 3.1)"
+Main Camera,Dual,"64 MP, f/1.9, 24mm (wide), 1/1.73"", 0.8µm, dual pixel PDAF, OIS; 13 MP, f/2.2, 120˚ (ultrawide), 1/3.1"", 1.12µm"
+Main Camera,Features,"LED flash, Pixel Shift, Auto-HDR, panorama"
+Main Camera,Video,"4K@30/60fps, 1080p@30/60/120/240fps; gyro-EIS, OIS, 10-bit HDR"
+Selfie Camera,Single,"13 MP, f/2.2, 20mm (wide), 1/3.1"", 1.12µm"
+Selfie Camera,Features,Auto-HDR
+Selfie Camera,Video,"4K@30/60fps, 1080p@30/60fps"
+Sound,Loudspeaker,"Yes, with stereo speakers"
+Sound,3.5mm jack,No
+Comms,WLAN,"Wi-Fi 802.11 a/b/g/n/ac/6e/7, dual-band, Wi-Fi Direct"
+Comms,Bluetooth,"5.3, A2DP, LE, aptX HD"
+Comms,GPS,"GPS (L1+L5), GLONASS, GALILEO, QZSS, NAVIC"
+Comms,NFC,Yes
+Comms,Radio,No
+Comms,USB,USB Type-C 3.2
+Features,Sensors,"Fingerprint (under display, optical), accelerometer, gyro, proximity, barometer, compass"
+Battery,Type,"Li-Ion 4492 mAh, non-removable"
+Battery,Charging,"23W wired, PD3.0; wireless"
+Misc,Colors,"Obsidian, Porcelain, Bay, Aloe"
+Misc,Models,"G6GPR, G576D"
+Misc,Price,About 400 EUR
+Tests,Performance,"AnTuTu: 915,374 (v10)"
+Tests,Battery life,Endurance rating 108h
+General,scraped_date,2026-03-27 20:34:02

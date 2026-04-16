@@ -1,0 +1,11 @@
+venv/
+.env
+.DS_Store
+._*
+__pycache__/
+*.pyc
+huggingface_datasets/amazon_reviews_mcauley_sample/raw_meta_Cell_Phones_and_Accessories/
+huggingface_datasets/amazon_reviews_mcauley_sample/.cache/
+*.parquet
+huggingface_datasets/amazon_reviews_mcauley_sample/meta_target_brands.csv
+huggingface_datasets/amazon_reviews_mcauley_sample/meta_sample.csv

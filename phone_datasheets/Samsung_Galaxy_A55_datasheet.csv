@@ -1,0 +1,55 @@
+Category,Specification,Value
+General,name,Samsung Galaxy A55
+General,brand,Samsung
+General,model,Galaxy A55 5G
+General,release_date,March 2024
+Network,Technology,GSM / HSPA / LTE / 5G
+Network,2G Bands,GSM 850 / 900 / 1800 / 1900 - SIM 1 & SIM 2
+Network,3G Bands,HSDPA 850 / 900 / 1700(AWS) / 1900 / 2100
+Network,4G Bands,LTE
+Network,5G Bands,SA/NSA/Sub6
+Launch,Announced,"2024, March 11"
+Launch,Status,"Available. Released 2024, March 15"
+Body,Dimensions,161.1 x 77.4 x 8.2 mm (6.34 x 3.05 x 0.32 in)
+Body,Weight,213 g (7.51 oz)
+Body,Build,"Glass front (Gorilla Glass Victus+), glass back (Gorilla Glass Victus+), aluminum frame"
+Body,SIM,Nano-SIM and eSIM
+Body,IP Rating,IP67 dust/water resistant (1.5m for 30 min)
+Display,Type,"Super AMOLED, 120Hz, HDR10+, 1000 nits (HBM)"
+Display,Size,"6.6 inches, 106.5 cm2 (~86.6% screen-to-body ratio)"
+Display,Resolution,"1080 x 2340 pixels, 19.5:9 ratio (~390 ppi density)"
+Display,Protection,Corning Gorilla Glass Victus+
+Display,Always-on display,Yes
+Platform,OS,"Android 14, One UI 6.1"
+Platform,Chipset,Exynos 1480 (4 nm)
+Platform,CPU,Octa-core (4x2.75 GHz Cortex-A78 & 4x2.0 GHz Cortex-A55)
+Platform,GPU,Xclipse 530
+Memory,Card slot,microSDXC (uses shared SIM slot)
+Memory,Internal,"128GB 6GB RAM, 128GB 8GB RAM, 256GB 8GB RAM, 256GB 12GB RAM (UFS 3.1)"
+Main Camera,Triple,"50 MP, f/1.8, 23mm (wide), 1/1.56"", 1.0µm, PDAF, OIS; 12 MP, f/2.2, 123˚ (ultrawide), 1/3.2"", 1.12µm; 5 MP, f/2.4, (macro)"
+Main Camera,Features,"LED flash, panorama, HDR"
+Main Camera,Video,"4K@30fps, 1080p@30/60fps; gyro-EIS"
+Selfie Camera,Single,"32 MP, f/2.2, 26mm (wide), 1/2.8"", 0.8µm"
+Selfie Camera,Features,HDR
+Selfie Camera,Video,"4K@30fps, 1080p@30/60fps"
+Sound,Loudspeaker,"Yes, with stereo speakers"
+Sound,3.5mm jack,No
+Comms,WLAN,"Wi-Fi 802.11 a/b/g/n/ac/6, dual-band, Wi-Fi Direct"
+Comms,Bluetooth,"5.3, A2DP, LE"
+Comms,GPS,"GPS, GLONASS, GALILEO, BDS, QZSS"
+Comms,NFC,Yes
+Comms,Radio,No
+Comms,USB,"USB Type-C 2.0, OTG"
+Features,Sensors,"Fingerprint (under display, optical), accelerometer, gyro, proximity, compass, barometer"
+Features,Samsung Knox,Yes
+Features,Samsung Pay,Yes
+Battery,Type,"Li-Ion 5000 mAh, non-removable"
+Battery,Charging,25W wired
+Misc,Colors,"Iceblue, Lilac, Navy, Lemon"
+Misc,Models,"SM-A556B, SM-A556E, SM-A556E/DS"
+Misc,SAR,"0.83 W/kg (head), 1.21 W/kg (body)"
+Misc,Price,About 380 EUR
+Tests,Performance,"AnTuTu: 712,035 (v9), 843,276 (v10)"
+Tests,Battery life,Endurance rating 123h
+Tests,Charging,"25W charger: 32% in 15min, 60% in 30min, 100% in 1h15min"
+General,scraped_date,2026-03-27 20:34:04

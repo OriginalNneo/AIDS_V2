@@ -1,0 +1,4 @@
+Brand,Model,Sentiment,Comment,Positive PCT,Negative PCT
+Samsung,A25,Positive,"i have the samsung a25, great device!",33.3,66.7
+Samsung,A25,Negative,"it's bizarre, in the phone used market in germany, you can get a a25 for 120-130 euros, a a35 for 200 euros, and a a55 for 200 euros too... that totally makes any sense.",33.3,66.7
+Samsung,A25,Negative,man how hard is it to add a headphone jack. even the a25 has that.,33.3,66.7

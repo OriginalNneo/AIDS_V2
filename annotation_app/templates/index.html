@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentiment Annotation — Phone Comments</title>
+<style>
+  :root {
+    --samsung: #1428A0;
+    --pixel8:  #4285F4;
+    --pixel8a: #34A853;
+    --neg:     #e74c3c;
+    --neu:     #f39c12;
+    --pos:     #27ae60;
+    --bg:      #0f1117;
+    --card:    #1a1d27;
+    --border:  #2a2d3a;
+    --text:    #e8eaf0;
+    --muted:   #8b8fa8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+  }
+  header h1 { font-size: 1.1rem; font-weight: 600; }
+  header .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 0.9rem;
+    transition: color .2s;
+  }
+  header .nav-links a:hover { color: var(--text); }
+
+  /* ── Progress bar ── */
+  .progress-wrap {
+    padding: 12px 32px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4285F4, #34A853);
+    border-radius: 9px;
+    transition: width .4s ease;
+  }
+  .progress-label { font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+
+  /* ── Main layout ── */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    gap: 24px;
+  }
+
+  /* ── Phone filter tabs ── */
+  .filter-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tab {
+    padding: 6px 18px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .tab:hover { border-color: var(--text); color: var(--text); }
+  .tab.active { color: #fff; font-weight: 600; }
+  .tab[data-phone="all"].active        { background: #3a3d52; border-color: #5a5d7a; }
+  .tab[data-phone="Samsung A55"].active { background: var(--samsung); border-color: var(--samsung); }
+  .tab[data-phone="Pixel 8"].active    { background: var(--pixel8);  border-color: var(--pixel8);  }
+  .tab[data-phone="Pixel 8a"].active   { background: var(--pixel8a); border-color: var(--pixel8a); }
+
+  /* ── Comment card ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 32px;
+    max-width: 700px;
+    width: 100%;
+    transition: border-color .2s;
+  }
+  .card-phone-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  .badge-samsung { background: var(--samsung); color: #fff; }
+  .badge-pixel8  { background: var(--pixel8);  color: #fff; }
+  .badge-pixel8a { background: var(--pixel8a); color: #fff; }
+
+  .comment-text {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+
+  .ai-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 24px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+  }
+  .ai-pill {
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.75rem;
+  }
+  .ai-positive { background: rgba(39,174,96,.2);  color: #2ecc71; }
+  .ai-neutral  { background: rgba(243,156,18,.2); color: #f39c12; }
+  .ai-negative { background: rgba(231,76,60,.2);  color: #e74c3c; }
+
+  /* ── Buttons ── */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+  .btn {
+    flex: 1;
+    max-width: 190px;
+    padding: 14px 10px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    user-select: none;
+  }
+  .btn .btn-key {
+    font-size: 0.7rem;
+    font-weight: 400;
+    opacity: .65;
+  }
+  .btn-neg { background: rgba(231,76,60,.15); color: var(--neg); border-color: rgba(231,76,60,.3); }
+  .btn-neu { background: rgba(243,156,18,.15); color: var(--neu); border-color: rgba(243,156,18,.3); }
+  .btn-pos { background: rgba(39,174,96,.15);  color: var(--pos); border-color: rgba(39,174,96,.3); }
+  .btn-neg:hover, .btn-neg.flash { background: rgba(231,76,60,.35); border-color: var(--neg); transform: scale(1.04); }
+  .btn-neu:hover, .btn-neu.flash { background: rgba(243,156,18,.35); border-color: var(--neu); transform: scale(1.04); }
+  .btn-pos:hover, .btn-pos.flash { background: rgba(39,174,96,.35);  border-color: var(--pos); transform: scale(1.04); }
+  .btn:active { transform: scale(0.97); }
+
+  /* ── Keyboard legend ── */
+  .kbd-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .kbd-hint kbd {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--border);
+    border-radius: 5px;
+    font-family: monospace;
+    font-size: 0.8rem;
+    color: var(--text);
+  }
+
+  /* ── Result flash overlay ── */
+  .result-flash {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .result-flash.show { opacity: 1; }
+  .result-flash-inner {
+    padding: 20px 40px;
+    border-radius: 16px;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: .03em;
+  }
+  .flash-match    { background: rgba(39,174,96,.85);  color: #fff; }
+  .flash-mismatch { background: rgba(231,76,60,.85);  color: #fff; }
+  .flash-neutral  { background: rgba(243,156,18,.85); color: #fff; }
+
+  /* ── All done ── */
+  .done-state {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .done-state h2 { font-size: 1.8rem; }
+  .done-state p  { color: var(--muted); }
+  .link-btn {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 10px 28px;
+    border-radius: 10px;
+    background: #4285F4;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: opacity .2s;
+  }
+  .link-btn:hover { opacity: .85; }
+  .link-btn.outline {
+    background: transparent;
+    border: 2px solid var(--border);
+    color: var(--text);
+  }
+
+  /* ── Skip button ── */
+  .skip-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 4px 8px;
+  }
+  .skip-btn:hover { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📱 Sentiment Annotator</h1>
+  <nav class="nav-links">
+    <a href="/">Annotate</a>
+    <a href="/compare">Compare Results</a>
+    <a href="/api/download">Download CSV</a>
+  </nav>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <span class="progress-label" id="progressLabel">Loading…</span>
+</div>
+
+<main>
+  <div class="filter-tabs">
+    <button class="tab active" data-phone="all">All Phones</button>
+    <button class="tab" data-phone="Samsung A55">Samsung A55</button>
+    <button class="tab" data-phone="Pixel 8">Pixel 8</button>
+    <button class="tab" data-phone="Pixel 8a">Pixel 8a</button>
+  </div>
+
+  <!-- Annotation card -->
+  <div class="card" id="commentCard">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <div class="card-phone-badge" id="phoneBadge" style="margin-bottom:0"></div>
+      <span id="langBadge" style="display:none;padding:2px 10px;border-radius:10px;
+            font-size:.7rem;font-weight:700;background:rgba(255,255,255,.1);color:#aaa;
+            letter-spacing:.04em;text-transform:uppercase"></span>
+    </div>
+    <p class="comment-text" id="commentText">Loading…</p>
+    <div id="originalWrap" style="display:none;margin:-10px 0 16px;font-size:.78rem;color:var(--muted);
+         background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;padding:8px 12px">
+      <span style="font-weight:600;margin-right:6px">Original:</span>
+      <span id="originalText"></span>
+    </div>
+    <div class="ai-hint" id="aiHint">
+      <span>AI says:</span>
+      <span class="ai-pill" id="aiPill"></span>
+      <span id="aiScore" style="margin-left:auto"></span>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-neg" id="btnNeg" onclick="submit('negative')">
+        👎 Negative
+        <span class="btn-key">← Left Arrow</span>
+      </button>
+      <button class="btn btn-neu" id="btnNeu" onclick="submit('neutral')">
+        😐 Neutral
+        <span class="btn-key">↓ Down Arrow</span>
+      </button>
+      <button class="btn btn-pos" id="btnPos" onclick="submit('positive')">
+        👍 Positive
+        <span class="btn-key">→ Right Arrow</span>
+      </button>
+    </div>
+  </div>
+
+  <p class="kbd-hint">
+    Keyboard: <kbd>←</kbd> Negative &nbsp;|&nbsp; <kbd>↓</kbd> Neutral &nbsp;|&nbsp; <kbd>→</kbd> Positive &nbsp;|&nbsp; <kbd>Space</kbd> Skip
+  </p>
+
+  <button class="skip-btn" onclick="loadNext()">Skip this comment →</button>
+
+  <!-- All done view (hidden initially) -->
+  <div class="done-state" id="doneState" style="display:none">
+    <h2>🎉 All done!</h2>
+    <p>You've annotated all available comments for this filter.</p>
+    <a href="/compare" class="link-btn">View Comparison Results</a>
+    <a href="/api/download" class="link-btn outline" style="margin-top:4px">Download CSV</a>
+  </div>
+</main>
+
+<!-- Result flash overlay -->
+<div class="result-flash" id="resultFlash">
+  <div class="result-flash-inner" id="resultFlashInner"></div>
+</div>
+
+<script>
+  const TOTAL    = {{ total }};
+  let done       = {{ done }};
+  let currentId  = null;
+  let currentAI  = null;
+  let phoneFilter = "all";
+  let submitting  = false;
+
+  // ── Progress ────────────────────────────────────────────────────────────────
+  function updateProgress(remaining) {
+    const annotated = TOTAL - remaining;
+    const pct = Math.round((annotated / TOTAL) * 100);
+    document.getElementById("progressFill").style.width = pct + "%";
+    document.getElementById("progressLabel").textContent =
+      `${annotated.toLocaleString()} / ${TOTAL.toLocaleString()} annotated`;
+  }
+
+  // ── Badge helper ────────────────────────────────────────────────────────────
+  function phoneClass(phone) {
+    if (phone === "Samsung A55") return "badge-samsung";
+    if (phone === "Pixel 8")     return "badge-pixel8";
+    return "badge-pixel8a";
+  }
+
+  // ── Load next comment ────────────────────────────────────────────────────────
+  async function loadNext() {
+    submitting = false;
+    document.getElementById("commentCard").style.opacity = "0.4";
+    document.getElementById("doneState").style.display = "none";
+    document.getElementById("commentCard").style.display = "";
+
+    const res  = await fetch(`/api/next?phone=${encodeURIComponent(phoneFilter)}`);
+    const data = await res.json();
+
+    if (data.done) {
+      document.getElementById("commentCard").style.display = "none";
+      document.getElementById("doneState").style.display   = "flex";
+      document.querySelector(".skip-btn").style.display    = "none";
+      return;
+    }
+
+    currentId = data.comment_id;
+    currentAI = data.ai_score;
+
+    const badge = document.getElementById("phoneBadge");
+    badge.textContent = data.phone;
+    badge.className   = "card-phone-badge " + phoneClass(data.phone);
+
+    document.getElementById("commentText").textContent = data.text;
+
+    // Language badge + original text
+    const langBadge = document.getElementById("langBadge");
+    const origWrap  = document.getElementById("originalWrap");
+    if (data.detected_lang && data.detected_lang !== "en" && data.original_text) {
+      langBadge.textContent = `🌐 Translated from ${data.detected_lang.toUpperCase()}`;
+      langBadge.style.display = "inline-block";
+      document.getElementById("originalText").textContent = data.original_text;
+      origWrap.style.display = "block";
+    } else {
+      langBadge.style.display = "none";
+      origWrap.style.display  = "none";
+    }
+
+    const pill = document.getElementById("aiPill");
+    pill.textContent  = data.ai_label.toUpperCase();
+    pill.className    = "ai-pill ai-" + data.ai_label;
+
+    const scoreMap = { positive: "+1", neutral: "0", negative: "−1" };
+    document.getElementById("aiScore").textContent = "score: " + scoreMap[data.ai_label];
+
+    updateProgress(data.remaining);
+    document.getElementById("commentCard").style.opacity = "1";
+    document.getElementById("commentCard").style.transition = "opacity .2s";
+  }
+
+  // ── Submit label ─────────────────────────────────────────────────────────────
+  async function submit(label) {
+    if (!currentId || submitting) return;
+    submitting = true;
+
+    // Flash the button
+    const btnMap = { negative: "btnNeg", neutral: "btnNeu", positive: "btnPos" };
+    const btn = document.getElementById(btnMap[label]);
+    btn.classList.add("flash");
+    setTimeout(() => btn.classList.remove("flash"), 300);
+
+    const res  = await fetch("/api/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ comment_id: currentId, user_label: label }),
+    });
+    const data = await res.json();
+
+    // Show result overlay
+    const flashEl    = document.getElementById("resultFlash");
+    const flashInner = document.getElementById("resultFlashInner");
+    const scoreMap   = { 1: "+1", 0: "0", "-1": "−1" };
+    const userScore  = { positive: "+1", neutral: "0", negative: "−1" }[label];
+
+    if (data.match) {
+      flashInner.className = "result-flash-inner flash-match";
+      flashInner.textContent = `✓ Match  — You: ${userScore}  AI: ${scoreMap[data.ai_score]}`;
+    } else {
+      flashInner.className = "result-flash-inner flash-mismatch";
+      flashInner.textContent = `✗ Differ — You: ${userScore}  AI: ${scoreMap[data.ai_score]}`;
+    }
+
+    flashEl.classList.add("show");
+    setTimeout(() => { flashEl.classList.remove("show"); loadNext(); }, 900);
+  }
+
+  // ── Keyboard shortcuts ───────────────────────────────────────────────────────
+  document.addEventListener("keydown", (e) => {
+    if (e.repeat) return;
+    if (e.key === "ArrowLeft")  { e.preventDefault(); submit("negative"); }
+    if (e.key === "ArrowRight") { e.preventDefault(); submit("positive"); }
+    if (e.key === "ArrowDown")  { e.preventDefault(); submit("neutral");  }
+    if (e.key === " ")          { e.preventDefault(); loadNext();         }
+  });
+
+  // ── Phone filter tabs ────────────────────────────────────────────────────────
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      phoneFilter = tab.dataset.phone;
+      loadNext();
+    });
+  });
+
+  // ── Init ─────────────────────────────────────────────────────────────────────
+  loadNext();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+[2026-03-24 17:57:41] ==================================================
+[2026-03-24 17:57:41] Pipeline started: 2026-03-24 17:57:41.151947
+[2026-03-24 17:57:41] Brand distribution in raw comments: {'oneplus': 2000, 'samsung': 1614, 'pixel': 1572, 'other': 1419}
+[2026-03-24 17:57:41] 98 comments had empty text after cleaning — these rows are kept but will score neutral.
+[2026-03-24 17:59:38] Sentiment distribution: {'neutral': 3758, 'positive': 1828, 'negative': 1019}
+[2026-03-24 17:59:38] ABSA aspect distribution: {'size_weight': 704, 'premium_feel': 214, 'display': 179, 'materials': 129, 'ergonomics': 68, 'camera_design': 6}
+[2026-03-24 17:59:38] Design opportunities flagged: ['Improve ergonomics on Samsung', 'insufficient data', 'Improve display on Samsung', 'Improve materials on Samsung', 'Improve size weight on Samsung', 'Improve premium feel on Samsung', 'Improve ergonomics on Pixel', 'Improve camera design on Pixel', 'Improve display on Pixel', 'Improve materials on Pixel', 'Improve size weight on Pixel', 'Improve premium feel on Pixel', 'Improve ergonomics on Oneplus', 'insufficient data', 'Improve display on Oneplus', 'Improve materials on Oneplus', 'Improve size weight on Oneplus', 'Improve premium feel on Oneplus']
+[2026-03-24 17:59:38] Pipeline completed: 2026-03-24 17:59:38.391565

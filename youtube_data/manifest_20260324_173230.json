@@ -1,0 +1,10 @@
+{
+  "timestamp": "20260324_173230",
+  "videos_file": "youtube_data/videos_20260324_173230.csv",
+  "comments_raw_file": "youtube_data/comments_raw_20260324_173230.csv",
+  "comments_design_file": "youtube_data/comments_design_20260324_173230.csv",
+  "total_videos": 39,
+  "total_comments": 6605,
+  "design_relevant_comments": 1525,
+  "estimated_quota_units": 906
+}
